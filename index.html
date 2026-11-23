@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Pizarra WOD</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark;
+--bg:#0b0b0c;--fg:#f4f4f5;--mut:#9a9aa2;--acc:#ffd60a;--card:#1a1a1d;--line:#2c2c31}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+*{box-sizing:border-box}[hidden]{display:none!important}
+#root{height:100%}
+.tv{height:100%;display:flex;flex-direction:column;padding:3vh 4vw;gap:1.5vh}
+.top{display:flex;justify-content:space-between;align-items:center;color:var(--mut);font-size:2.4vh;letter-spacing:.12em;text-transform:uppercase}
+.logo{display:flex;align-items:center;gap:1.5vw;height:7.5vh}.logo svg{height:100%;width:auto;fill:var(--fg)}.logo span{font-size:2.4vh;letter-spacing:.12em;color:var(--mut);text-transform:uppercase}
+.row{display:flex;justify-content:space-between;align-items:center;gap:2vw}
+.day{margin:0;font-size:9vh;line-height:1;color:var(--acc);letter-spacing:-.02em;font-weight:800}
+.clk{display:flex;flex-direction:column;align-items:flex-end;line-height:1}
+.clk .t{font-size:13vh;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.clk .s{font-size:2.6vh;letter-spacing:.1em;text-transform:uppercase;margin-top:.5vh;min-height:1em}
+.clk.prep{color:#ff9f0a}.clk.work{color:#30d158}.clk.rest{color:#ff453a}.clk.end{color:#fff}
+.grid{flex:1;min-height:0;display:grid;gap:2vh 2.5vw}
+.cell{min-height:0;display:flex;flex-direction:column;background:#131316;border:1px solid var(--line);border-radius:2vh;padding:1.8vh 1.6vw}
+.cell h2{margin:0 0 1vh;font-size:3.2vh;color:var(--acc);letter-spacing:.08em;text-transform:uppercase}
+.body{flex:1;min-height:0;overflow:hidden;font-weight:600;line-height:1.25}
+.ln,.hd{white-space:pre-wrap}.hd{color:var(--acc);margin-top:.5em;font-weight:800}.empty{color:var(--mut)}
+.gear{position:fixed;right:1rem;bottom:calc(1rem + env(safe-area-inset-bottom,0px));opacity:.2;background:none;border:0;color:var(--fg);font-size:1.6rem;cursor:pointer}
+.panel{max-width:560px;margin:0 auto;padding:1rem 1rem 6rem}
+.panel h2{margin:.2rem 0 1rem;font-size:1.3rem}
+.panel h3{margin:1.4rem 0 .5rem;font-size:.8rem;color:var(--mut);text-transform:uppercase;letter-spacing:.1em}
+input,textarea{width:100%;background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:.8rem;font:inherit;font-size:1rem}
+textarea{min-height:11rem;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.4rem}
+.chip{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:999px;min-width:2.8rem;padding:.65rem .9rem;font-size:1rem;cursor:pointer}
+.chip.on{background:var(--acc);color:#111;border-color:var(--acc);font-weight:700}
+details{margin-top:1.4rem;background:var(--card);border-radius:12px;padding:.8rem}summary{cursor:pointer;color:var(--mut)}
+.btn{width:100%;margin-top:.6rem;padding:.9rem;border:0;border-radius:12px;background:var(--line);color:var(--fg);font-size:1rem;cursor:pointer}
+.btn3{display:grid;grid-template-columns:2fr 1fr 1fr;gap:.5rem}.btn3 .btn{margin:0}.btn3 .go{background:#30d158;color:#111;font-weight:800}
+.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}.fields label{font-size:.75rem;color:var(--mut)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:.7rem 1rem calc(.7rem + env(safe-area-inset-bottom,0px));background:var(--bg);border-top:1px solid var(--line)}
+.bar .btn{max-width:560px;margin:0 auto;display:block;background:var(--acc);color:#111;font-weight:800}
+.msg{text-align:center;color:var(--mut);font-size:.85rem;min-height:1.2rem;margin:.4rem 0 0}
+.link{background:none;border:0;color:var(--mut);text-decoration:underline;margin-top:1rem;cursor:pointer;font-size:.9rem}
+.panel .clk{align-items:center;margin:.8rem 0}.panel .clk .t{font-size:4rem}.panel .clk .s{font-size:.8rem}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+(function(){
+const D=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],AB=['L','M','X','J','V','S'];
+const N=['Cross','Endurance','Gimnástico','Haltero','Híbrido'],NB=['CRO','END','GIM','HAL','HÍB'];
+const LOGO='<svg xmlns="http://www.w3.org/2000/svg" viewBox="15 42 523 176" role="img" aria-label="SCB Box"><path d="M 192 124 C 192 143.8 175.9 159.8 156.1 159.8 L 16.4 159.8 L 43 133.2 L 156.1 133.2 C 161.3 133.2 165.4 129.1 165.4 124 C 165.4 118.8 161.3 114.7 156.1 114.7 L 68.8 114.7 C 49 114.7 33 98.7 33 78.9 C 33 59.1 49 43 68.8 43 L 197.9 43 L 171.3 69.6 L 68.8 69.6 C 63.7 69.6 59.6 73.8 59.6 78.9 C 59.6 84 63.7 88.1 68.8 88.1 L 156.1 88.1 C 175.9 88.1 192 104.2 192 124 Z M 235.7 43 L 364.8 43 L 338.2 69.6 L 235.7 69.6 C 231.3 69.6 227.5 72.8 226.7 77 L 226.5 77 L 226.5 124.8 L 226.5 124.8 C 227 129.5 230.9 133.2 235.7 133.2 L 364.8 133.2 L 338.2 159.8 L 235.7 159.8 C 216.2 159.8 200.4 144.2 199.9 124.8 L 199.9 124.8 L 199.9 77 L 199.9 77 C 200.9 58.1 216.6 43 235.7 43 Z M 510.8 78.9 C 510.8 73.8 506.6 69.6 501.5 69.6 L 373.3 69.6 L 373.3 43 L 501.5 43 C 521.3 43 537.4 59.1 537.4 78.9 C 537.4 87.4 534.4 95.3 529.4 101.4 C 534.4 107.6 537.4 115.4 537.4 124 C 537.4 143.8 521.3 159.8 501.5 159.8 L 373.3 159.8 L 373.3 88.1 L 501.5 88.1 C 506.6 88.1 510.8 84 510.8 78.9 Z M 399.9 133.2 L 501.5 133.2 C 506.6 133.2 510.8 129.1 510.8 124 C 510.8 118.8 506.6 114.7 501.5 114.7 L 399.9 114.7 Z M 399.9 133.2  M 186.5 184.1 L 203.3 184.1 C 218.7 184.1 220.3 184.2 221.9 185 C 225 186.5 226.4 189.1 226.4 193.5 C 226.5 196.2 225.9 198 224.7 199.4 L 223.8 200.4 L 224.7 201.4 C 225.9 202.8 226.5 204.6 226.4 207.3 C 226.4 211.7 225 214.4 221.9 215.8 C 220.3 216.6 218.7 216.7 203.3 216.7 L 186.5 216.7 Z M 194.8 191.4 L 194.8 197.3 L 205.1 197.3 C 214.9 197.3 215.6 197.3 216.6 196.4 C 217.3 195.8 217.8 195 217.8 194.4 C 217.8 193.8 217.3 192.9 216.6 192.3 C 215.6 191.5 214.9 191.4 205.1 191.4 Z M 205.1 209.4 C 214.9 209.4 215.6 209.4 216.6 208.5 C 217.3 207.9 217.8 207.1 217.8 206.5 C 217.8 205.8 217.3 205 216.6 204.4 C 215.6 203.6 214.9 203.5 205.1 203.5 L 194.8 203.5 L 194.8 209.4 Z M 205.1 209.4  M 290.4 216.1 C 288.8 216.6 285.6 216.7 276.8 216.7 C 270.4 216.7 264.6 216.5 263.9 216.3 C 260.5 215.5 258.1 212.9 257.2 209.3 C 256.9 208.4 256.8 203.2 256.8 199.1 C 256.8 195.1 256.9 192.3 257.2 191.5 C 258.1 187.9 260.5 185.3 263.9 184.5 C 264.6 184.3 270.4 184.2 276.8 184.1 C 285.6 184.1 288.8 184.2 290.4 184.7 C 293.3 185.6 295.2 187.3 296.1 189.8 C 296.7 191.4 296.9 192.9 296.9 198.6 L 296.9 198.6 C 296.9 198.7 296.9 198.9 296.9 199.1 C 296.9 199.2 296.9 199.4 296.9 199.6 L 296.9 199.6 C 296.9 205.6 296.7 209.3 296.1 210.9 C 295.2 213.5 293.3 215.2 290.4 216.1 Z M 266.3 207.6 C 267.1 208.5 267.8 208.6 277 208.6 C 277.9 208.6 278.7 208.6 279.5 208.6 C 284.4 208.6 286.7 208.6 287.7 207.4 C 288.5 206.5 288.5 202.7 288.5 199.6 L 288.5 199.6 C 288.5 199.5 288.5 199.3 288.5 199.2 C 288.5 199.2 288.5 199.1 288.5 199.1 C 288.5 199 288.5 199 288.5 198.9 C 288.5 198.8 288.5 198.7 288.5 198.6 L 288.5 198.6 C 288.5 195.8 288.5 194.2 287.7 193.3 C 286.7 192.2 284.4 192.2 279.5 192.2 C 278.7 192.2 277.9 192.2 277 192.2 C 267.8 192.2 267.1 192.3 266.3 193.1 C 265.6 193.8 265.5 194.4 265.5 199.1 C 265.5 203.9 265.6 206.9 266.3 207.6 Z M 266.3 207.6  M 348.7 205.6 L 338.2 216.7 L 332.8 216.7 C 329.8 216.7 327.3 216.5 327.3 216.3 C 327.3 216.2 330.7 212.5 334.8 208.1 C 338.9 203.8 342.3 200.1 342.3 200 C 342.3 199.8 339 196.2 335 192 L 327.7 184.4 L 339.3 184.1 L 348.9 194.2 L 353.8 189.2 L 358.8 184.1 L 364.5 184.2 L 370.1 184.4 L 355.2 200.1 L 362.6 208.1 C 366.7 212.4 370.1 216.2 370.1 216.4 C 370.1 216.5 367.6 216.7 364.6 216.7 L 359.2 216.7 Z M 348.7 205.6  M 400.5 204.8 L 400.5 197.3 L 537.4 197.3 L 537.4 204.8 Z M 400.5 204.8  M 19.3 204.8 L 19.3 197.3 L 156.1 197.3 L 156.1 204.8 Z M 19.3 204.8 "/></svg>';
+const root=document.getElementById('root');
+const blank=()=>({box:'',week:'',sel:'auto',ses:'all',days:D.map(()=>N.map(()=>''))});
+let S=blank(),T={mode:'down',a:720,b:0,r:8,running:false,base:0,t0:0},offset=0,rev=-1,dirty=false,editDay=0,editSes=0,msgEl=null,online=true,loaded=false,clave='';
+try{clave=localStorage.getItem('clave')||'';}catch(e){}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const today=()=>{const g=new Date().getDay();return g===0?0:g-1;}; // el domingo no hay clases: se muestra el lunes
+const shown=()=>S.sel==='auto'?today():S.sel;
+const isPanel=()=>location.hash==='#panel';
+function h(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+const isHead=l=>/:\s*$/.test(l);
+
+/* ---- Red ---- */
+async function call(method,body){
+  const r=await fetch('/api/state'+(method==='GET'?'?fresh=1':''),{method,headers:{'Content-Type':'application/json'},cache:'no-store',body:method==='GET'?undefined:JSON.stringify(body)});
+  let d={};try{d=await r.json();}catch(e){}
+  if(!r.ok)throw Object.assign(new Error(d.error||'Error'),{status:r.status});return d;
+}
+function take(d,content){
+  offset=d.now-Date.now();T=d.timer;
+  if(content){S={box:d.box,week:d.week,sel:d.sel,ses:d.ses,days:D.map((_,i)=>N.map((_,k)=>(d.days[i]&&d.days[i][k])||''))};rev=d.rev;}
+}
+async function poll(){
+  try{const d=await call('GET');online=true;
+    if(d.rev!==rev&&!(isPanel()&&dirty)){take(d,true);loaded=true;render();}else take(d,false);}
+  catch(e){online=false;}
+  setTimeout(poll,T.running?2000:5000);
+}
+async function admin(body){
+  try{return await call('POST',{clave,...body});}
+  catch(e){if(e.status===401){clave='';try{localStorage.removeItem('clave');}catch(x){}loginView('La clave ya no es válida.');}throw e;}
+}
+
+/* ---- Temporizador (tiempo del servidor, igual en todos los dispositivos) ---- */
+const now=()=>Date.now()+offset;
+const el=()=>T.running?T.base+now()-T.t0:T.base;
+const mmss=s=>String(Math.floor(Math.max(0,s)/60)).padStart(2,'0')+':'+String(Math.max(0,s)%60).padStart(2,'0');
+function view(){
+  const e=el();if(!T.running&&e===0)return null;
+  if(e<10000)return{t:String(Math.ceil((10000-e)/1000)),c:'prep',s:'Preparados'};
+  const x=e-10000,A=Math.max(1,T.a)*1000;
+  if(T.mode==='up')return{t:mmss(Math.floor(x/1000)),c:'work',s:'Cronómetro'};
+  if(T.mode==='down'){const r=A-x;return r<=0?{t:'00:00',c:'end',s:'Fin'}:{t:mmss(Math.ceil(r/1000)),c:'work',s:'Cuenta atrás'};}
+  const cy=A+T.b*1000,k=Math.floor(x/cy),w=x%cy;
+  if(k>=T.r)return{t:'00:00',c:'end',s:'Fin'};
+  const lb='Ronda '+(k+1)+'/'+T.r;
+  return w<A?{t:mmss(Math.ceil((A-w)/1000)),c:'work',s:lb+' · Trabajo'}:{t:mmss(Math.ceil((cy-w)/1000)),c:'rest',s:lb+' · Descanso'};
+}
+function mkClock(){const c=h('div','clk');c.hidden=true;c.append(h('span','t'),h('span','s'));return c;}
+function paint(){const v=view();document.querySelectorAll('.clk').forEach(c=>{c.hidden=!v;if(v){c.className='clk '+v.c;c.firstChild.textContent=v.t;c.lastChild.textContent=v.s;}});}
+setInterval(paint,200);
+async function tm(body){try{const d=await admin({action:'timer',...body});take(d,false);paint();}catch(e){if(e.status!==401)say('No se pudo enviar al servidor.');}}
+const act=k=>tm({cmd:k});
+const cfg=()=>tm({cmd:'config',mode:T.mode,a:T.a,b:T.b,r:T.r});
+
+/* ---- Pizarra (TV) ---- */
+function fit(){const n=document.querySelectorAll('.cell').length;document.querySelectorAll('.body').forEach(b=>{
+  let s=Math.min(innerHeight*(n>3?.04:n>1?.055:.065),innerWidth*(n>2?.022:n>1?.03:.05));b.style.fontSize=s+'px';
+  while(b.scrollHeight>b.clientHeight&&s>12){s-=1;b.style.fontSize=s+'px';}});}
+function tv(){
+  root.textContent='';
+  const i=Math.min(shown(),D.length-1),sess=(S.ses==='all'?N.map((_,k)=>k):[S.ses]).filter(k=>S.ses!=='all'||(S.days[i][k]||'').trim());
+  const m=h('main','tv'),top=h('div','top'),lg=h('div','logo');lg.innerHTML=LOGO;if(S.box)lg.append(h('span',null,S.box));
+  top.append(lg,h('span',null,S.week||''));
+  const row=h('div','row');row.append(h('h1','day',D[i]),mkClock());
+  const g=h('div','grid'),n=sess.length;
+  g.style.gridTemplateColumns=['1fr','1fr','1fr 1fr','1fr 1fr 1fr','1fr 1fr','repeat(6,1fr)'][n]||'1fr';g.style.gridTemplateRows=n>3?'1fr 1fr':'1fr';
+  if(!n){const c=h('div','cell');c.append(h('div','body empty',loaded?'Sin entreno cargado para hoy':'Conectando…'));g.append(c);}
+  sess.forEach((k,idx)=>{const c=h('div','cell');if(n===5)c.style.gridColumn=idx<3?'span 2':'span 3';
+    c.append(h('h2',null,N[k]));const b=h('div','body'),t=S.days[i][k].trim();
+    if(!t)b.append(h('div','ln empty','—'));else t.split('\n').forEach(l=>b.append(h('div',isHead(l)?'hd':'ln',l||'\u00a0')));
+    c.append(b);g.append(c);});
+  const gb=h('button','gear','⚙');gb.setAttribute('aria-label','Abrir panel de control');gb.onclick=()=>{location.hash='#panel';};
+  m.append(top,row,g);root.append(m,gb);fit();paint();
+}
+
+/* ---- Panel (móvil) ---- */
+function chips(items,on,pick){const c=h('div','chips');items.forEach(([l,v])=>{const b=h('button','chip'+(on(v)?' on':''),l);b.onclick=()=>pick(v);c.append(b);});return c;}
+function parseWeek(txt){
+  const out=D.map(()=>N.map(()=>''));let d=-1,s=0,found=false;
+  const rd=/^\s*(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b\s*[:\-–]?\s*(.*)$/i;
+  const rs=/^\s*(cross|endurance|gimn[^\s:\-–]*|halter[^\s:\-–]*|h[ií]brid[^\s:\-–]*)\s*(?:[:\-–]\s*(.*))?$/i;
+  txt.split(/\r?\n/).forEach(l=>{let m=l.match(rd);
+    if(m){found=true;d=D.findIndex(x=>norm(x)===norm(m[1]));s=0;if(d>=0&&m[2])out[d][s]+=m[2]+'\n';return;} // domingo: se ignora
+    if(d<0)return;m=l.match(rs);
+    if(m){const w=norm(m[1]);s=w==='cross'?0:w==='endurance'?1:w.startsWith('gim')?2:w.startsWith('halt')?3:4;if(m[2])out[d][s]+=m[2]+'\n';return;}
+    out[d][s]+=l+'\n';});
+  return found?out.map(a=>a.map(x=>x.trim())):null;
+}
+const say=t=>{if(msgEl)msgEl.textContent=t;};
+function num(label,val,fn){const w=h('div');w.append(h('label',null,label));const i=h('input');i.type='number';i.inputMode='numeric';i.min='0';i.value=val;
+  i.onchange=()=>{fn(Math.max(0,parseInt(i.value)||0));cfg();};w.append(i);return w;}
+function loginView(err){
+  root.textContent='';const p=h('div','panel');p.append(h('h2',null,'Panel del box'),h('p','msg','Introduce la clave del propietario.'));
+  const i=h('input');i.type='password';i.placeholder='Clave';i.autocomplete='current-password';i.style.marginTop='.8rem';
+  const b=h('button','btn','Entrar'),m=h('p','msg',err||'');
+  const go=async()=>{try{const d=await call('POST',{clave:i.value,action:'verify'});clave=i.value;try{localStorage.setItem('clave',clave);}catch(e){}take(d,false);render();}
+    catch(e){m.textContent=e.status===401?'Clave incorrecta.':'No se pudo conectar. Inténtalo de nuevo.';}};
+  b.onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();};
+  const v=h('button','link','Ver la pizarra');v.onclick=()=>{location.hash='';};
+  p.append(i,b,m,v);root.append(p);i.focus();
+}
+function panel(){
+  root.textContent='';const p=h('div','panel');p.append(h('h2',null,'Pizarra del box'));
+  const bx=h('input');bx.placeholder='Nombre del box (opcional)';bx.value=S.box;bx.oninput=()=>{S.box=bx.value;dirty=true;};
+  const wk=h('input');wk.placeholder='Semana (ej. 24 – 29 noviembre)';wk.value=S.week;wk.style.marginTop='.5rem';wk.oninput=()=>{S.week=wk.value;dirty=true;};
+  p.append(bx,wk,h('h3',null,'Mostrar en la TV'));
+  p.append(chips([['Auto (hoy)','auto'],...AB.map((a,i)=>[a,i])],v=>S.sel===v,v=>{S.sel=v;dirty=true;panel();}));
+  p.append(chips([['Todos','all'],...NB.map((a,i)=>[a,i])],v=>S.ses===v,v=>{S.ses=v;dirty=true;panel();}));
+  p.append(h('p','msg','Ahora: '+D[Math.min(shown(),5)]+(S.sel==='auto'?' (auto)':'')+' · '+(S.ses==='all'?'todos los entrenos':N[S.ses])));
+  p.append(h('h3',null,'Editar entreno'));
+  p.append(chips(AB.map((a,i)=>[a,i]),v=>editDay===v,v=>{editDay=v;panel();}));
+  p.append(chips(N.map((a,i)=>[a,i]),v=>editSes===v,v=>{editSes=v;panel();}));
+  const ta=h('textarea');ta.value=S.days[editDay][editSes];ta.placeholder=N[editSes]+' · '+D[editDay]+'…';
+  ta.oninput=()=>{S.days[editDay][editSes]=ta.value;dirty=true;};p.append(ta);
+  const dt=h('details');dt.append(h('summary',null,'Pegar semana completa'));
+  const wa=h('textarea');wa.placeholder='Lunes\nCross\n…\nHaltero\n…\n\nMartes\n…';wa.style.marginTop='.6rem';
+  const lb=h('button','btn','Cargar semana');
+  lb.onclick=()=>{const r=parseWeek(wa.value);if(!r){say('No encuentro días: empieza cada día con «Lunes», «Martes», etc.');return;}S.days=r;dirty=true;panel();};
+  dt.append(wa,lb);p.append(dt);
+  p.append(h('h3',null,'Temporizador'));
+  p.append(chips([['Cuenta atrás','down'],['Cronómetro','up'],['Intervalos','int']],v=>T.mode===v,v=>{T.mode=v;cfg();panel();}));
+  const f=h('div','fields');
+  if(T.mode==='down')f.append(num('Minutos',Math.round(T.a/60),v=>T.a=v*60));
+  if(T.mode==='int')f.append(num('Trabajo (s)',T.a,v=>T.a=v),num('Descanso (s)',T.b,v=>T.b=v),num('Rondas',T.r,v=>T.r=v));
+  if(f.children.length)p.append(f);
+  p.append(mkClock());
+  const bt=h('div','btn3');[['▶ Iniciar','go','go'],['Pausa','pause',''],['Reiniciar','reset','']].forEach(([l,k,c])=>{const b=h('button','btn '+c,l);b.onclick=()=>act(k);bt.append(b);});p.append(bt);
+  p.append(h('p','msg',online?'Conectado. La TV recibe los cambios en pocos segundos (10 s de «preparados» al iniciar).':'Sin conexión con el servidor.'));
+  const v=h('button','link','Ver la pizarra');v.onclick=()=>{location.hash='';};
+  const so=h('button','link','Salir (olvidar la clave en este móvil)');so.onclick=()=>{clave='';try{localStorage.removeItem('clave');}catch(e){}render();};
+  p.append(v,h('br'),so);
+  msgEl=h('p','msg');p.append(msgEl);
+  const bar=h('div','bar'),sv=h('button','btn','Publicar en la TV');sv.onclick=save;bar.append(sv);
+  root.append(p,bar);paint();
+}
+async function save(){
+  say('Publicando…');
+  try{const d=await admin({action:'save',data:{box:S.box,week:S.week,sel:S.sel,ses:S.ses,days:S.days}});take(d,true);dirty=false;say('Publicado ✓ La TV se actualiza en unos segundos.');}
+  catch(e){if(e.status!==401)say('No se pudo publicar. Inténtalo de nuevo.');}
+}
+function render(){isPanel()?(clave?panel():loginView()):tv();}
+addEventListener('hashchange',render);
+addEventListener('resize',()=>{if(!isPanel())fit();});
+render();poll();
+})();
+</script>
+</body>
+</html>
